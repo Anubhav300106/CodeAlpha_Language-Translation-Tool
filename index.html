@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transit — Language Translator</title>
+
+  <!-- Google Fonts: condensed display face for headings, monospace for ticket/board details, Inter for UI body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== HEADER / BOARD ===================== -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="brand">
+        <!-- Logomark: two arcing arrows forming an exchange loop -->
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="1" y="1" width="46" height="46" rx="12" />
+          <path class="mark-arc mark-arc--amber" d="M14 18 A12 12 0 0 1 34 13" />
+          <path class="mark-arrow mark-arrow--amber" d="M34 13 L37 9 M34 13 L38 15.5" />
+          <path class="mark-arc mark-arc--teal" d="M34 30 A12 12 0 0 1 14 35" />
+          <path class="mark-arrow mark-arrow--teal" d="M14 35 L11 39 M14 35 L10 32.5" />
+        </svg>
+        <div class="brand-text">
+          <h1>Transit</h1>
+          <p class="brand-tagline">Language Translator</p>
+        </div>
+      </div>
+      <button id="darkModeToggle" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle dark mode">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+
+    <!-- Signature element: split-flap departure-board ticker cycling "hello" through scripts -->
+    <div class="ticker-strip">
+      <span class="ticker-eyebrow">Now boarding, in</span>
+      <div id="flapBoard" class="flap-board" aria-hidden="true"></div>
+      <span class="ticker-eyebrow ticker-eyebrow--right">15 languages</span>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTAINER ===================== -->
+  <main class="app-container">
+
+    <!-- ---------- Translator Card ---------- -->
+    <section class="translator-card">
+
+      <!-- Language selection row -->
+      <div class="language-row">
+        <div class="language-select-wrapper">
+          <label for="sourceLanguage">From</label>
+          <select id="sourceLanguage" aria-label="Source language"></select>
+        </div>
+
+        <button id="swapLanguages" class="icon-btn swap-btn" title="Swap languages" aria-label="Swap languages">
+          <i class="fa-solid fa-right-left"></i>
+        </button>
+
+        <div class="language-select-wrapper">
+          <label for="targetLanguage">To</label>
+          <select id="targetLanguage" aria-label="Target language"></select>
+        </div>
+      </div>
+
+      <!-- Text areas grid -->
+      <div class="text-grid">
+
+        <!-- Input panel -->
+        <div class="text-panel">
+          <span class="panel-eyebrow">Departing text</span>
+          <textarea
+            id="inputText"
+            placeholder="Type or paste your text here..."
+            aria-label="Text to translate"
+            maxlength="5000"
+          ></textarea>
+
+          <div class="panel-footer">
+            <span id="charCount" class="counter">0 / 5000 characters</span>
+            <span id="wordCount" class="counter">0 words</span>
+            <button id="clearBtn" class="text-btn" title="Clear text">
+              <i class="fa-solid fa-trash"></i> Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Perforated ticket-tear divider between panels -->
+        <div class="ticket-perforation" aria-hidden="true"></div>
+
+        <!-- Output panel -->
+        <div class="text-panel output-panel">
+          <span class="panel-eyebrow">Arriving text</span>
+          <div id="outputText" class="output-text" aria-live="polite">
+            <span class="placeholder-text">Translation will appear here...</span>
+          </div>
+
+          <!-- Loading spinner shown during API call -->
+          <div id="loadingSpinner" class="loading-spinner hidden">
+            <div class="spinner"></div>
+            <span>Translating...</span>
+          </div>
+
+          <!-- Error message box -->
+          <div id="errorBox" class="error-box hidden">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="errorMessage"></span>
+          </div>
+
+          <div class="panel-footer">
+            <span id="outputCharCount" class="counter">0 characters</span>
+            <div class="output-actions">
+              <button id="copyBtn" class="text-btn" title="Copy translation">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+              <button id="speakBtn" class="text-btn" title="Listen to translation">
+                <i class="fa-solid fa-volume-high"></i> Speak
+              </button>
+              <button id="downloadBtn" class="text-btn" title="Download as TXT">
+                <i class="fa-solid fa-download"></i> Download
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Translate action -->
+      <div class="action-row">
+        <button id="translateBtn" class="primary-btn">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Translate</span>
+        </button>
+        <span class="shortcut-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to translate</span>
+      </div>
+    </section>
+
+    <!-- ---------- Translation History Card ---------- -->
+    <section class="history-card">
+      <div class="history-header">
+        <h2><i class="fa-solid fa-ticket"></i> Recent Departures</h2>
+        <button id="clearHistoryBtn" class="text-btn" title="Clear history">
+          <i class="fa-solid fa-trash"></i> Clear History
+        </button>
+      </div>
+      <ul id="historyList" class="history-list">
+        <li class="history-empty">No translations yet. Your recent translations will show up here.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Transit &mdash; built with HTML, CSS &amp; JavaScript, powered by the MyMemory Translation API</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
