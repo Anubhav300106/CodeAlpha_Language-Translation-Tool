@@ -162,11 +162,7 @@ To use the application:
 
 ## 👨‍💻 Author
 
-**Anugrah Upadhyay**
-
-B.Tech Computer Science & Engineering
-
-SRM Institute of Science and Technology
+**Anubhav Sharma**
 
 ---
 
